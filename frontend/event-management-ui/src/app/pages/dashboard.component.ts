@@ -31,6 +31,15 @@ import { DashboardReport, EventItem } from '../core/models';
         <article class="stat"><span>Cancelled</span><strong>{{ report?.cancelledBookings ?? '—' }}</strong></article>
       </div>
     }
+    @if (auth.currentUser(); as user) {
+      <section class="profile-panel panel">
+        <div class="profile-avatar">{{ user.fullName.charAt(0).toUpperCase() }}</div>
+        <div class="profile-copy"><p class="eyebrow">YOUR PROFILE</p><h2>{{ user.fullName }}</h2><p class="muted">{{ user.email }}</p>
+          <div class="role-list">@for (role of user.roles; track role) { <span class="pill">{{ role }}</span> }</div>
+        </div>
+        <a routerLink="/profile" class="btn btn-outline">Manage profile</a>
+      </section>
+    }
     <div class="section-heading"><div><p class="eyebrow">UP NEXT</p><h2>Discover events</h2></div><a routerLink="/events">View all events →</a></div>
     @if (error) { <p class="error">{{ error }}</p> }
     <div class="event-grid">

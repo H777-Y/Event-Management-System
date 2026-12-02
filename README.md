@@ -17,31 +17,30 @@ Wipro COE .NET Full-Stack Individual Capstone starter implementation.
 ## Prerequisites
 - .NET 10 SDK
 - Node.js 22 LTS and npm
-- SQL Server Developer/Express and SSMS
 - Git (to push to GitHub)
 
+Local development uses SQLite and does not require installing a database server. SQL Server/Azure SQL is used for deployment.
+
 ## 1. Configure backend
-In `backend/EventManagement.Api/appsettings.Development.json`, update the SQL Server connection string if needed.
-Set a strong JWT key through user secrets (recommended):
+The Development environment creates `backend/EventManagement.Api/App_Data/xyz-events-dev.db` and the required Identity roles on first run. Set a strong JWT key through user secrets:
 
 ```powershell
 cd backend/EventManagement.Api
-dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "REPLACE_WITH_A_RANDOM_SECRET_AT_LEAST_32_CHARACTERS_LONG"
 dotnet user-secrets set "Seed:SuperAdminEmail" "admin@xyz-events.local"
 dotnet user-secrets set "Seed:SuperAdminPassword" "ChangeMe123!Secure"
 ```
 
-Restore packages and apply the checked-in initial migration:
+Restore packages and start the API:
 
 ```powershell
 dotnet restore
-dotnet tool restore
-dotnet tool run dotnet-ef database update --project EventManagement.Api.csproj
 dotnet run
 ```
 
-API: `https://localhost:7001` / `http://localhost:5001`
+The local SQLite database is initialized from the EF model with `EnsureCreated`. For a SQL Server/Azure SQL database, set `Database:Provider` to `SqlServer`, configure `ConnectionStrings:DefaultConnection`, then apply the checked-in SQL Server migration with `dotnet tool restore` and `dotnet tool run dotnet-ef database update --project EventManagement.Api.csproj`.
+
+API: `http://127.0.0.1:5080` (or `https://localhost:7001` with the HTTPS launch profile)
 Swagger: `/swagger`
 
 The development seed creates a Super Admin if the configured account does not exist. Change the seed password immediately and never use development credentials in production.
@@ -52,15 +51,17 @@ cd frontend/event-management-ui
 npm ci
 npm start
 ```
-Open `http://localhost:4200`.
+Open `http://localhost:4200`. The public landing page is available without signing in. After sign-in, use the dashboard at `/dashboard`.
 
-The frontend expects the API at `https://localhost:7001/api`. If your API uses another URL, edit `src/environments/environment.ts`.
+The frontend expects the local API at `http://127.0.0.1:5080/api`. If you use another API URL, update `src/environments/environment.ts`.
 
 ## 3. First-time use
 1. Sign in with the seeded Super Admin account configured above.
 2. Create organiser/participant accounts through public registration, then assign roles in the Super Admin Users page.
 3. Create an event as Organiser and publish it.
-4. Register as Participant and book a seat.
+4. Register as Participant and book a seat. Find your bookings and editable display name on the dashboard and Profile page.
+
+The public landing page lists upcoming published events and available seats. The header theme control switches between light and night mode and remembers the choice in the browser.
 
 ## 4. Useful API endpoints
 - `POST /api/auth/register`
@@ -81,13 +82,26 @@ The GitHub Actions workflow restores and builds the backend and installs/builds 
 
 ### Azure deployment
 
-`.github/workflows/azure-deploy.yml` provides a manual deployment to an existing Azure App Service (API) and Azure Static Web App (Angular). Configure these repository settings first:
+`.github/workflows/azure-deploy.yml` provides a manual deployment to an existing Azure App Service (API) and Azure Static Web App (Angular). Create the Azure SQL database and both hosting resources first. Add these repository settings before running the workflow:
 
 - Variable `AZURE_WEBAPP_NAME`: existing API App Service name.
 - Variable `AZURE_API_URL`: API origin, for example `https://xyz-events-api.azurewebsites.net` (without `/api`).
+- Secret `AZURE_SQL_CONNECTION_STRING`: Azure SQL connection string for the deployment runner. The runner must be allowed through the SQL server firewall; migrations run before the API is deployed.
 - Secret `AZURE_WEBAPP_PUBLISH_PROFILE`: publish profile downloaded from the API App Service.
 - Secret `AZURE_STATIC_WEB_APPS_API_TOKEN`: deployment token for the Static Web App.
 
 For a capstone deployment, the [Static Web Apps Free plan](https://learn.microsoft.com/en-us/azure/static-web-apps/plans) can host the Angular site. Azure SQL has a [free serverless offer](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-offer-faq) with 100,000 vCore-seconds and 32 GB each for data and backup per database; choose the pause-at-limit option if you need to avoid database overage charges. This does not make the entire application free: API hosting and other resources may have separate charges. The free database offer is intended for development/proof-of-concept and has no SLA. Check subscription eligibility, particularly for Azure for Students Starter.
 
-Set App Service settings outside source control: `ConnectionStrings__DefaultConnection`, `Jwt__Key` (random secret, at least 32 characters), `Jwt__Issuer`, `Jwt__Audience`, `Jwt__ExpiryMinutes`, `Cors__Origins__0` (the Static Web App origin), `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, and optional `Seed__SuperAdminEmail` / `Seed__SuperAdminPassword`. Provision SQL Server/Azure SQL and apply the EF migration before the first API deployment. The workflow only deploys to resources you provision; it does not create Azure resources or a database.
+Set these App Service configuration values under **Settings → Environment variables** before starting the API:
+
+- `ConnectionStrings__DefaultConnection`: same Azure SQL connection string as the GitHub secret.
+- `Database__Provider=SqlServer`.
+- `Jwt__Key`: a private random value of at least 32 bytes. Do not commit it or reuse the sample password.
+- `Jwt__Issuer=XYZEvents.Api`, `Jwt__Audience=XYZEvents.Angular`, and `Jwt__ExpiryMinutes=60`.
+- `Cors__Origins__0`: the exact Static Web App origin, such as `https://<your-site>.azurestaticapps.net` (no trailing slash).
+- `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+- `Seed__SuperAdminEmail` and `Seed__SuperAdminPassword`: optional, but set both on the first deployment to create the initial admin account. Use a strong password and remove the password setting after the account is created.
+
+Allow both the GitHub Actions runner and the App Service outbound IPs through the Azure SQL firewall (or use private networking). The runner connects to apply migrations; the running API connects using its App Service connection string.
+
+Then run **Actions → Deploy to Azure → Run workflow**. Wait for both the API and frontend jobs. Check `https://<your-api>.azurewebsites.net/health`, open the Static Web App URL, register a participant, and sign in using the seeded admin account to assign organiser roles. Public registration always creates a Participant; role promotion is restricted to a SuperAdmin. API host settings and the Azure resources are provisioned in Azure; the workflow migrates the existing database and deploys the application, but does not create Azure resources or the database. The first SuperAdmin should be created with the seed settings before public users can be promoted.

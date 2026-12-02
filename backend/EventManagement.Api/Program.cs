@@ -1,18 +1,44 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using EventManagement.Api.Data;
 using EventManagement.Api.Models;
 using EventManagement.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "SqlServer";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Configure ConnectionStrings:DefaultConnection.");
+
+if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException("SQLite is available only in Development. Use SQL Server for deployed environments.");
+
+    var sqlite = new SqliteConnectionStringBuilder(connectionString);
+    if (sqlite.DataSource != ":memory:" && !Path.IsPathRooted(sqlite.DataSource))
+    {
+        sqlite.DataSource = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, sqlite.DataSource));
+        Directory.CreateDirectory(Path.GetDirectoryName(sqlite.DataSource)!);
+    }
+    connectionString = sqlite.ToString();
+    builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+}
+else if (databaseProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+}
+else
+{
+    throw new InvalidOperationException($"Unsupported Database:Provider '{databaseProvider}'. Use Sqlite or SqlServer.");
+}
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
@@ -56,7 +82,8 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<JwtTokenService>();
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -78,6 +105,12 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
           .AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment() && databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    using var databaseScope = app.Services.CreateScope();
+    await databaseScope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
+}
 
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {

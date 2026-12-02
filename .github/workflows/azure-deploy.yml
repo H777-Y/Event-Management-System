@@ -14,6 +14,17 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Apply database migrations
+        working-directory: backend/EventManagement.Api
+        env:
+          AZURE_SQL_CONNECTION_STRING: ${{ secrets.AZURE_SQL_CONNECTION_STRING }}
+        run: |
+          if [ -z "$AZURE_SQL_CONNECTION_STRING" ]; then
+            echo "Configure the AZURE_SQL_CONNECTION_STRING repository secret before deploying."
+            exit 1
+          fi
+          dotnet tool install dotnet-ef --tool-path ./.tools --version 10.0.0
+          ./.tools/dotnet-ef database update --project EventManagement.Api.csproj --connection "$AZURE_SQL_CONNECTION_STRING"
       - run: dotnet publish backend/EventManagement.Api/EventManagement.Api.csproj --configuration Release --output ./publish
       - uses: azure/webapps-deploy@v3
         with:
@@ -22,6 +33,7 @@ jobs:
           package: ./publish
 
   frontend:
+    needs: api
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

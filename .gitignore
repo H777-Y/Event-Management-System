@@ -9,4 +9,7 @@
 *.suo
 .env
 appsettings.Production.json
+*.db
+*.db-shm
+*.db-wal
 .DS_Store

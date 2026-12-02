@@ -31,9 +31,8 @@ export class LoginComponent {
   submit() {
     this.busy = true; this.error = '';
     this.auth.login(this.email, this.password).subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      next: () => this.router.navigateByUrl('/dashboard'),
       error: err => { this.error = err.error?.message ?? 'Unable to sign in. Check your details and API connection.'; this.busy = false; }
     });
   }
 }
-
