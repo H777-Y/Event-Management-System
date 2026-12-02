@@ -73,14 +73,8 @@ The frontend expects the API at `https://localhost:7001/api`. If your API uses a
 - `GET /api/users` and `PUT /api/users/{id}/role` (SuperAdmin)
 
 ## 5. GitHub
-```powershell
-git init
-git add .
-git commit -m "Initial Event Management System implementation"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/event-management-system.git
-git push -u origin main
-```
+
+Repository: [H777-Y/Event-Management-System](https://github.com/H777-Y/Event-Management-System). The Full Stack CI workflow runs on pushes and pull requests to `main` and `develop`. Azure deployment is a manual workflow dispatch after you configure its repository variables and secrets.
 
 ## Notes / capstone scope
 The GitHub Actions workflow restores and builds the backend and installs/builds the Angular frontend. There is no automated test project yet, so the workflow does not run tests. Apply EF migrations and verify SQL Server connectivity in the target environment.
