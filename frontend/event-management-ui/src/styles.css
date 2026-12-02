@@ -115,7 +115,8 @@ footer { text-align:center; padding:23px; color:#9691a5; font-size:11px; border-
 .theme-toggle { width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--primary);font-size:21px;cursor:pointer;transition:transform .18s,background .18s; }
 .theme-toggle:hover { transform:rotate(-8deg);background:var(--primary-soft); }
 .landing-hero { min-height:410px;position:relative;overflow:hidden;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:20px;padding:45px 55px;border:1px solid #7856b8;border-radius:30px;background:linear-gradient(115deg,#31205f 0%,#51329c 57%,#7953c9 100%);color:#fff;box-shadow:0 22px 54px #3f277b2b; }
-.landing-copy { position:relative;z-index:1;max-width:640px; }
+.landing-copy,.landing-art { position:relative;z-index:1; }
+.landing-copy { max-width:640px; }
 .landing-hero .eyebrow { color:#d4c6f5; }
 .landing-hero h1 { max-width:610px;margin:0 0 18px;color:white;font-size:clamp(36px,5vw,61px);line-height:1.06;letter-spacing:-2px; }
 .landing-lede { max-width:530px;color:#e3ddf5;font-size:16px; }
@@ -138,6 +139,24 @@ footer { text-align:center; padding:23px; color:#9691a5; font-size:11px; border-
 .art-ticket small { color:#74678f;font-size:10px; }
 .art-spark { position:absolute;color:#f9e8a8; }
 .spark-one { left:9%;top:15%;font-size:31px; }.spark-two { right:11%;bottom:11%;font-size:25px; }
+.water-motion { position:absolute;z-index:0;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none; }
+.water-motion::before,.water-motion::after { content:'';position:absolute;inset:-38% -22%;pointer-events:none; }
+.water-motion::before { background:repeating-radial-gradient(ellipse at 76% 106%,transparent 0 38px,#ffffff0b 40px 42px,transparent 44px 88px);transform:rotate(-9deg);animation:water-caustics 19s ease-in-out infinite alternate; }
+.water-motion::after { left:-90%;background:linear-gradient(112deg,transparent 39%,#ffffff08 47%,#ffffff19 50%,#ffffff08 53%,transparent 62%);transform:skewX(-17deg);animation:water-glimmer 14s ease-in-out infinite; }
+.water-wave { position:absolute;left:-10%;bottom:-152px;width:120%;height:235px;border:1px solid #ffffff28;border-radius:47% 53% 0 0;background:linear-gradient(180deg,#ffffff05,#ffffff0b);box-shadow:0 -16px 36px #ddcaff0b;transform:rotate(-3deg);animation:water-wave-drift 9s ease-in-out infinite alternate; }
+.water-bubble { position:absolute;bottom:-35px;width:var(--bubble-size);height:var(--bubble-size);border:1px solid #ffffff80;border-radius:50%;background:radial-gradient(circle at 31% 28%,#ffffffc7 0 1px,#ddd0ff3a 16%,#ffffff12 59%,#ffffff03 75%);box-shadow:inset -2px -2px 5px #cdb8ff42,0 0 13px #ffffff24;opacity:0;will-change:transform;animation:bubble-rise var(--bubble-time) ease-in infinite;animation-delay:var(--bubble-delay); }
+.bubble-a { left:8%;--bubble-size:13px;--bubble-time:12s;--bubble-delay:-6s;--bubble-drift:28px;--bubble-end:10px;--bubble-mid-y:-205px;--bubble-end-y:-440px; }
+.bubble-b { left:18%;--bubble-size:8px;--bubble-time:9s;--bubble-delay:-2s;--bubble-drift:-22px;--bubble-end:14px;--bubble-mid-y:-175px;--bubble-end-y:-390px; }
+.bubble-c { left:39%;--bubble-size:19px;--bubble-time:14s;--bubble-delay:-9s;--bubble-drift:31px;--bubble-end:-13px;--bubble-mid-y:-230px;--bubble-end-y:-455px; }
+.bubble-d { left:54%;--bubble-size:10px;--bubble-time:10s;--bubble-delay:-4s;--bubble-drift:-25px;--bubble-end:17px;--bubble-mid-y:-185px;--bubble-end-y:-405px; }
+.bubble-e { left:68%;--bubble-size:15px;--bubble-time:13s;--bubble-delay:-11s;--bubble-drift:20px;--bubble-end:-22px;--bubble-mid-y:-215px;--bubble-end-y:-450px; }
+.bubble-f { left:79%;--bubble-size:9px;--bubble-time:9.5s;--bubble-delay:-1s;--bubble-drift:-29px;--bubble-end:12px;--bubble-mid-y:-185px;--bubble-end-y:-390px; }
+.bubble-g { left:91%;--bubble-size:17px;--bubble-time:12.5s;--bubble-delay:-7s;--bubble-drift:-16px;--bubble-end:27px;--bubble-mid-y:-215px;--bubble-end-y:-435px; }
+.bubble-h { left:30%;--bubble-size:6px;--bubble-time:8.5s;--bubble-delay:-5s;--bubble-drift:18px;--bubble-end:-12px;--bubble-mid-y:-165px;--bubble-end-y:-375px; }
+@keyframes bubble-rise { 0%{transform:translate3d(0,0,0) scale(.7);opacity:0} 12%{opacity:.66} 52%{transform:translate3d(var(--bubble-drift),var(--bubble-mid-y),0) scale(1);opacity:.58} 88%{opacity:.32} 100%{transform:translate3d(var(--bubble-end),var(--bubble-end-y),0) scale(.76);opacity:0} }
+@keyframes water-caustics { from{transform:translate3d(-1.5%,1%,0) rotate(-9deg)} to{transform:translate3d(2%,-1%,0) rotate(-5deg)} }
+@keyframes water-glimmer { 0%,10%{left:-90%;opacity:0} 28%{opacity:.8} 72%{left:70%;opacity:.55} 100%{left:100%;opacity:0} }
+@keyframes water-wave-drift { from{transform:translateX(-2%) rotate(-3deg);border-radius:47% 53% 0 0} to{transform:translateX(2%) rotate(2deg);border-radius:53% 47% 0 0} }
 .landing-metrics { display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:22px 0 54px;border:1px solid var(--line);border-radius:17px;background:var(--line);overflow:hidden; }
 .landing-metrics>div { display:flex;align-items:center;justify-content:center;gap:11px;min-height:81px;background:var(--surface); }
 .landing-metrics strong { color:var(--primary);font:800 21px Manrope,sans-serif; }.landing-metrics span { color:var(--muted);font-size:12px; }
@@ -188,4 +207,4 @@ html[data-theme='dark'] tbody tr:hover { background:#292438; }
 html[data-theme='dark'] .error { background:#3b242c;border-color:#623845;color:#ffccd4; }
 html[data-theme='dark'] .success { background:#20372d;border-color:#315e46;color:#baf0d1; }
 html[data-theme='dark'] .btn-light { background:#f4efff;color:#4c2b90; }
-@media(prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important} }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.water-motion{display:none} }

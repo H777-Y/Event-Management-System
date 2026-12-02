@@ -10,6 +10,13 @@ import { EventItem } from '../core/models';
   imports: [DatePipe, RouterLink],
   template: `
     <section class="landing-hero">
+      <div class="water-motion" aria-hidden="true">
+        <span class="water-wave"></span>
+        <span class="water-bubble bubble-a"></span><span class="water-bubble bubble-b"></span>
+        <span class="water-bubble bubble-c"></span><span class="water-bubble bubble-d"></span>
+        <span class="water-bubble bubble-e"></span><span class="water-bubble bubble-f"></span>
+        <span class="water-bubble bubble-g"></span><span class="water-bubble bubble-h"></span>
+      </div>
       <div class="landing-copy">
         <p class="eyebrow">GOOD THINGS HAPPEN TOGETHER</p>
         <h1>Make room for moments that bring us closer.</h1>
