@@ -77,7 +77,7 @@ The frontend expects the API at `https://localhost:7001/api`. If your API uses a
 Repository: [H777-Y/Event-Management-System](https://github.com/H777-Y/Event-Management-System). The Full Stack CI workflow runs on pushes and pull requests to `main` and `develop`. Azure deployment is a manual workflow dispatch after you configure its repository variables and secrets.
 
 ## Notes / capstone scope
-The GitHub Actions workflow restores and builds the backend and installs/builds the Angular frontend. There is no automated test project yet, so the workflow does not run tests. Apply EF migrations and verify SQL Server connectivity in the target environment.
+The GitHub Actions workflow restores and builds the backend and installs/builds the Angular frontend. There is no automated test project yet, so the workflow does not run tests. Apply EF migrations and verify SQL Server connectivity in the target environment. `npm audit --omit=dev` reports no vulnerable production packages. A full npm audit still reports advisories in Angular build/CLI development tooling; the registry's suggested Angular patch version was unavailable, so update and re-audit that toolchain before relying on the development environment.
 
 ### Azure deployment
 
