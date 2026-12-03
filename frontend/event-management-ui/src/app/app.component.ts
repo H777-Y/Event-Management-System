@@ -9,7 +9,7 @@ import { ThemeService } from './core/theme.service';
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <header class="topbar">
-      <a class="brand" routerLink="/"><span class="brand-mark">✦</span><span>Luxe Event</span></a>
+      <a class="brand" routerLink="/"><span class="brand-mark">✦</span><span>Pop &amp; Plan Event</span></a>
       <nav>
         <button type="button" class="theme-toggle" (click)="theme.toggle()" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to night mode'" [title]="theme.isDark() ? 'Switch to light mode' : 'Switch to night mode'">{{ theme.isDark() ? '☀' : '☾' }}</button>
         @if (auth.currentUser()) {

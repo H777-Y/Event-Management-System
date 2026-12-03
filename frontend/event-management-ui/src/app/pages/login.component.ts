@@ -12,7 +12,7 @@ import { AuthService } from '../core/auth.service';
         <div class="auth-note">✦ &nbsp;Discover something <strong>worth showing up for</strong></div>
       </aside>
       <div class="auth-card">
-      <p class="eyebrow">WELCOME BACK</p><h1>Sign in to Luxe Event</h1>
+      <p class="eyebrow">WELCOME BACK</p><h1>Sign in to Pop &amp; Plan Event</h1>
       <p class="muted">Manage events, bookings and your schedule.</p>
       <form (ngSubmit)="submit()">
         <label>Email address</label><input type="email" name="email" [(ngModel)]="email" required autocomplete="email">

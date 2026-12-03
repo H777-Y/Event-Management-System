@@ -1,4 +1,4 @@
-# Luxe Event – Event Management System
+# Pop & Plan Event – Event Management System
 
 Wipro COE .NET Full-Stack Individual Capstone starter implementation.
 
