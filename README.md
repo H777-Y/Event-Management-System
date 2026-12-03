@@ -73,12 +73,22 @@ The public landing page lists upcoming published events and available seats. The
 - `GET /api/reports/dashboard` (role-aware)
 - `GET /api/users` and `PUT /api/users/{id}/role` (SuperAdmin)
 
-## 5. GitHub
+## 5. Run backend tests
+
+The backend integration tests host the API in process and use a fresh temporary SQLite database with test-only JWT credentials. They cover participant defaults and role restrictions, organizer event ownership and report scoping, booking capacity and waitlist promotion, event cancellation, last-SuperAdmin protections, and invalidation of tokens after role changes. They do not use the development database or require Azure credentials.
+
+```powershell
+dotnet test backend/EventManagement.sln --configuration Release
+```
+
+The same solution build and test command runs in the backend job of GitHub Actions.
+
+## 6. GitHub
 
 Repository: [H777-Y/Event-Management-System](https://github.com/H777-Y/Event-Management-System). The Full Stack CI workflow runs on pushes and pull requests to `main` and `develop`, and can also be started manually. Azure deployment is a manual workflow dispatch after you configure its repository variables and secrets.
 
 ## Notes / capstone scope
-The GitHub Actions workflow restores and builds the backend, installs/builds the Angular frontend, and runs Angular service tests. The backend does not yet have an automated test project. Apply EF migrations and verify SQL Server connectivity in the target environment. Review `npm audit` advisories in development tooling before deployment.
+The GitHub Actions workflow restores, builds, and tests the .NET solution, then installs/builds the Angular frontend and runs Angular service tests. Apply EF migrations and verify SQL Server connectivity in the target environment. Review `npm audit` advisories in development tooling before deployment.
 
 ### Azure deployment
 

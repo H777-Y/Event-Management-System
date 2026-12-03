@@ -1,5 +1,5 @@
 # Backend tests
 
-There is not yet a .NET test project. The current manual smoke checks cover registration, role assignment, owner scoping, booking capacity, duplicate rejection, waitlist promotion, cancellation, deletion guards, and immediate JWT invalidation after a role change.
+The xUnit integration test project is in `backend/EventManagement.Api.Tests`. It hosts the API in process with a temporary SQLite database and test-only JWT settings. Tests exercise participant role defaults and route restrictions, organizer ownership and report scoping, seat capacity and waitlist promotion, cancellation behavior, last-SuperAdmin protections, and token invalidation after role changes.
 
-Add an xUnit test project here before production use. Automate at least those authorization and booking scenarios against an isolated SQLite database, and include the project in the GitHub Actions workflow.
+Run the suite from the repository root with `dotnet test backend/EventManagement.sln --configuration Release`. GitHub Actions runs the same solution build and test workflow.
