@@ -22,13 +22,13 @@ Wipro COE .NET Full-Stack Individual Capstone starter implementation.
 Local development uses SQLite and does not require installing a database server. SQL Server/Azure SQL is used for deployment.
 
 ## 1. Configure backend
-The Development environment creates `backend/EventManagement.Api/App_Data/xyz-events-dev.db` and the required Identity roles on first run. Set a strong JWT key through user secrets:
+The Development environment creates `backend/EventManagement.Api/App_Data/xyz-events-dev.db` and the required Identity roles on first run. If both SuperAdmin seed settings are present, startup creates that account and grants it the `SuperAdmin` role. Keep all values in user secrets locally and never commit real credentials:
 
 ```powershell
 cd backend/EventManagement.Api
 dotnet user-secrets set "Jwt:Key" "REPLACE_WITH_A_RANDOM_SECRET_AT_LEAST_32_CHARACTERS_LONG"
-dotnet user-secrets set "Seed:SuperAdminEmail" "admin@xyz-events.local"
-dotnet user-secrets set "Seed:SuperAdminPassword" "ChangeMe123!Secure"
+dotnet user-secrets set "Seed:SuperAdminEmail" "admin@popandplan.local"
+dotnet user-secrets set "Seed:SuperAdminPassword" "REPLACE_WITH_A_UNIQUE_STRONG_PASSWORD"
 ```
 
 Restore packages and start the API:

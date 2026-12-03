@@ -6,7 +6,12 @@ import { EventItem, DashboardReport, BookingReportRow, UserSummary } from './mod
 @Injectable({ providedIn: 'root' })
 export class EventService {
   constructor(private http: HttpClient) {}
-  events(includeDrafts = false) { return this.http.get<EventItem[]>(`${environment.apiUrl}/events?includeDrafts=${includeDrafts}`); }
+  events(includeDrafts = false, search = '') {
+    const query = new URLSearchParams({ includeDrafts: String(includeDrafts) });
+    if (search.trim()) query.set('search', search.trim());
+    return this.http.get<EventItem[]>(`${environment.apiUrl}/events?${query.toString()}`);
+  }
+  event(id: number) { return this.http.get<EventItem>(`${environment.apiUrl}/events/${id}`); }
   create(data: Partial<EventItem>) { return this.http.post<EventItem>(`${environment.apiUrl}/events`, data); }
   update(id: number, data: Partial<EventItem>) { return this.http.put(`${environment.apiUrl}/events/${id}`, data); }
   publish(id: number) { return this.http.put(`${environment.apiUrl}/events/${id}/publish`, {}); }

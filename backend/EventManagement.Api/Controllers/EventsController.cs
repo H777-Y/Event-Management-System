@@ -12,7 +12,8 @@ namespace EventManagement.Api.Controllers;
 public class EventsController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<EventResponse>>> GetAll([FromQuery] bool includeDrafts = false)
+    public async Task<ActionResult<IEnumerable<EventResponse>>> GetAll(
+        [FromQuery] bool includeDrafts = false, [FromQuery] string? search = null)
     {
         var query = db.Events.Include(e => e.Organiser).Include(e => e.Bookings).AsQueryable();
         var canSeeDrafts = includeDrafts && (User.IsInRole("SuperAdmin") || User.IsInRole("EventOrganiser"));
@@ -22,6 +23,14 @@ public class EventsController(AppDbContext db) : ControllerBase
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             query = query.Where(e => e.Status == EventStatus.Published || e.OrganiserId == userId);
+        }
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(e => e.Title.ToLower().Contains(term) ||
+                                     e.Description.ToLower().Contains(term) ||
+                                     e.Location.ToLower().Contains(term) ||
+                                     e.Category.ToLower().Contains(term));
         }
         // Materialise entities first so the response mapping (including the loaded organiser
         // and booking count) is performed in memory rather than translated by EF Core.
@@ -105,5 +114,5 @@ public class EventsController(AppDbContext db) : ControllerBase
         e.Location, e.StartsAtUtc, e.EndsAtUtc, e.Capacity,
         e.Bookings.Count(b => b.Status == BookingStatus.Confirmed),
         Math.Max(0, e.Capacity - e.Bookings.Count(b => b.Status == BookingStatus.Confirmed)),
-        e.Status, e.Organiser?.FullName ?? "");
+        e.Status, e.OrganiserId, e.Organiser?.FullName ?? "");
 }

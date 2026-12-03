@@ -35,7 +35,7 @@ public class AuthController(UserManager<AppUser> userManager, SignInManager<AppU
 
         var token = await tokens.CreateTokenAsync(user);
         var roles = (await userManager.GetRolesAsync(user)).ToArray();
-        return Ok(new AuthResponse(token, DateTime.UtcNow.AddMinutes(configuration.GetValue<int>("Jwt:ExpiryMinutes", 60)), user.FullName, user.Email!, roles));
+        return Ok(new AuthResponse(token, DateTime.UtcNow.AddMinutes(configuration.GetValue<int>("Jwt:ExpiryMinutes", 60)), user.Id, user.FullName, user.Email!, roles));
     }
 
     [Authorize, HttpGet("profile")]

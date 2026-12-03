@@ -8,4 +8,4 @@ public record RegisterRequest(
     [Required, MinLength(8)] string Password);
 
 public record LoginRequest([Required, EmailAddress] string Email, [Required] string Password);
-public record AuthResponse(string Token, DateTime ExpiresAtUtc, string FullName, string Email, string[] Roles);
+public record AuthResponse(string Token, DateTime ExpiresAtUtc, string UserId, string FullName, string Email, string[] Roles);

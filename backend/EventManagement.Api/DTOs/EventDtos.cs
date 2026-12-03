@@ -13,4 +13,5 @@ public record EventRequest(
     [Range(1, 100000)] int Capacity);
 
 public record EventResponse(int Id, string Title, string Description, string Category, string Location,
-    DateTime StartsAtUtc, DateTime EndsAtUtc, int Capacity, int ConfirmedBookings, int AvailableSeats, EventStatus Status, string OrganiserName);
+    DateTime StartsAtUtc, DateTime EndsAtUtc, int Capacity, int ConfirmedBookings, int AvailableSeats,
+    EventStatus Status, string OrganiserId, string OrganiserName);

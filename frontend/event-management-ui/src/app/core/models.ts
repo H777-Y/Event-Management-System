@@ -1,6 +1,7 @@
 export interface AuthResponse {
   token: string;
   expiresAtUtc: string;
+  userId: string;
   fullName: string;
   email: string;
   roles: string[];
@@ -17,6 +18,7 @@ export interface EventItem {
   confirmedBookings: number;
   availableSeats: number;
   status: string;
+  organiserId: string;
   organiserName: string;
 }
 export interface DashboardReport {
