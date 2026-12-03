@@ -21,6 +21,7 @@ public class JwtTokenService(IConfiguration configuration, UserManager<AppUser> 
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        claims.Add(new Claim("security_stamp", await userManager.GetSecurityStampAsync(user) ?? string.Empty));
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

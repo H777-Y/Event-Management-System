@@ -43,6 +43,9 @@ import { EventItem } from '../core/models';
                 <a class="btn btn-outline btn-small" [routerLink]="['/events', event.id, 'edit']">Edit</a>
                 <button class="btn btn-outline btn-small" (click)="cancelEvent(event.id)">Cancel event</button>
               }
+              @if (canManage(event)) {
+                <button class="btn btn-outline btn-small" (click)="deleteEvent(event.id)">Delete</button>
+              }
             </div>
           </div></article>
       } @empty { <div class="empty">No events found. Try another search.</div> }
@@ -79,6 +82,13 @@ export class EventsComponent implements OnInit {
 
   cancelEvent(id: number) {
     this.api.cancelEvent(id).subscribe({ next: () => { this.notice = 'Event cancelled.'; this.load(); }, error: () => this.error = 'Could not cancel event.' });
+  }
+  deleteEvent(id: number) {
+    if (!window.confirm('Delete this event? Events with registration history must be cancelled instead.')) return;
+    this.api.deleteEvent(id).subscribe({
+      next: () => { this.notice = 'Event deleted.'; this.load(); },
+      error: e => this.error = typeof e.error === 'string' ? e.error : e.error?.title ?? 'Could not delete event.'
+    });
   }
   publish(id: number) {
     this.api.publish(id).subscribe({ next: () => { this.notice = 'Event published.'; this.load(); }, error: () => this.error = 'Publish failed.' });

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Security.Claims;
 using EventManagement.Api.Data;
 using EventManagement.Api.Models;
 using EventManagement.Api.Services;
@@ -77,6 +78,26 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = signingKey,
         ClockSkew = TimeSpan.FromSeconds(30)
+    };
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var principal = context.Principal;
+            var userId = principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var tokenStamp = principal?.FindFirst("security_stamp")?.Value;
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(tokenStamp))
+            {
+                context.Fail("The access token is missing required identity claims.");
+                return;
+            }
+
+            var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<AppUser>>();
+            var user = await users.FindByIdAsync(userId);
+            var currentStamp = user is null ? null : await users.GetSecurityStampAsync(user);
+            if (user is null || !string.Equals(tokenStamp, currentStamp, StringComparison.Ordinal))
+                context.Fail("The access token is no longer valid.");
+        }
     };
 });
 

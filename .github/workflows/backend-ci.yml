@@ -38,3 +38,5 @@ jobs:
         run: npm ci
       - name: Build Angular application
         run: npm run build
+      - name: Test Angular services
+        run: npm test

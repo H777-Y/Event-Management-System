@@ -37,6 +37,14 @@
             "development": { "buildTarget": "event-management-ui:build:development" }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "runner": "vitest",
+            "buildTarget": "event-management-ui:build:development"
+          }
         }
       }
     }

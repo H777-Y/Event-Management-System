@@ -99,11 +99,36 @@ public class EventsController(AppDbContext db) : ControllerBase
     [Authorize(Roles = "SuperAdmin,EventOrganiser"), HttpPut("{id:int}/cancel")]
     public async Task<IActionResult> Cancel(int id)
     {
-        var item = await db.Events.FindAsync(id);
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+        var item = await db.Events.Include(e => e.Bookings).FirstOrDefaultAsync(e => e.Id == id);
         if (item is null) return NotFound();
         if (!CanManage(item)) return Forbid();
+        if (item.Status == EventStatus.Completed) return Conflict("A completed event cannot be cancelled.");
         item.Status = EventStatus.Cancelled;
+        var cancelledAt = DateTime.UtcNow;
+        foreach (var booking in item.Bookings.Where(b => b.Status != BookingStatus.Cancelled))
+        {
+            booking.Status = BookingStatus.Cancelled;
+            booking.CancelledAtUtc = cancelledAt;
+        }
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return NoContent();
+    }
+
+    [Authorize(Roles = "SuperAdmin,EventOrganiser"), HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+        var item = await db.Events.Include(e => e.Bookings).FirstOrDefaultAsync(e => e.Id == id);
+        if (item is null) return NotFound();
+        if (!CanManage(item)) return Forbid();
+        if (item.Bookings.Count != 0)
+            return Conflict("This event has registration history. Cancel it to preserve the records instead of deleting it.");
+
+        db.Events.Remove(item);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return NoContent();
     }
 
