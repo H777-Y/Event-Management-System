@@ -23,6 +23,7 @@ jobs:
             echo "Configure the AZURE_SQL_CONNECTION_STRING repository secret before deploying."
             exit 1
           fi
+          dotnet restore EventManagement.Api.csproj
           dotnet tool install dotnet-ef --tool-path ./.tools --version 10.0.0
           ./.tools/dotnet-ef database update --project EventManagement.Api.csproj --connection "$AZURE_SQL_CONNECTION_STRING"
       - run: dotnet publish backend/EventManagement.Api/EventManagement.Api.csproj --configuration Release --output ./publish
